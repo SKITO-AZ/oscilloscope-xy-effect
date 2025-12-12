@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Analog Oscilloscope XY Mode</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=VT323&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="container">
+    <div class="oscilloscope-frame">
+      <div class="screen-bezel">
+        <canvas id="oscilloscope"></canvas>
+        <div class="screen-reflection"></div>
+        <div class="crt-overlay"></div>
+      </div>
+      <div class="brand-label">XY-2000</div>
+    </div>
+    
+    <div class="control-panel">
+      <div class="panel-section">
+        <h3>입력 소스</h3>
+        <div class="input-selector">
+          <button class="source-btn active" data-source="lissajous">리사주 도형</button>
+          <button class="source-btn" data-source="youtube">유튜브</button>
+          <button class="source-btn" data-source="video">📹 영상</button>
+          <button class="source-btn" data-source="audio">마이크</button>
+          <button class="source-btn" data-source="spiral">스파이럴</button>
+        </div>
+      </div>
+      
+      <div class="panel-section youtube-section" id="youtubeSection" style="display: none;">
+        <h3>유튜브</h3>
+        <div class="youtube-input-group">
+          <input type="text" id="youtubeUrl" placeholder="유튜브 URL 입력..." class="url-input">
+          <button id="loadYoutube" class="load-btn">로드</button>
+        </div>
+        <div class="youtube-player-container">
+          <div id="youtubePlayer"></div>
+        </div>
+        <div class="youtube-controls">
+          <button id="captureAudio" class="capture-btn">🎵 오디오 캡처 시작</button>
+          <span class="capture-status" id="captureStatus"></span>
+        </div>
+        <p class="youtube-hint">💡 캡처 시작 후 "탭 오디오 공유"를 선택하세요</p>
+      </div>
+      
+      <div class="panel-section video-section" id="videoSection" style="display: none;">
+        <h3>📹 영상 → 벡터</h3>
+        <div class="youtube-controls">
+          <button id="captureVideo" class="capture-btn video-capture-btn">🎬 영상 캡처 시작</button>
+          <span class="capture-status" id="videoCaptureStatus"></span>
+        </div>
+        <div class="knob-container">
+          <label>모드</label>
+          <select id="videoMode">
+            <option value="edge">에지 검출</option>
+            <option value="brightness">밝기 기반</option>
+            <option value="scanline">스캔라인</option>
+          </select>
+        </div>
+        <div class="knob-container">
+          <label>임계값</label>
+          <input type="range" id="videoThreshold" min="10" max="100" value="30" step="5">
+          <span class="value-display" id="videoThreshold-value">30</span>
+        </div>
+        <div class="knob-container">
+          <label>반전</label>
+          <input type="checkbox" id="videoInvert" class="toggle-checkbox">
+          <span class="value-display"></span>
+        </div>
+        <p class="youtube-hint">💡 유튜브/영상을 재생하고 해당 탭을 캡처하세요</p>
+      </div>
+      
+      <div class="panel-section">
+        <h3>주파수</h3>
+        <div class="knob-container">
+          <label>X 주파수</label>
+          <input type="range" id="freqX" min="1" max="20" value="3" step="1">
+          <span class="value-display" id="freqX-value">3 Hz</span>
+        </div>
+        <div class="knob-container">
+          <label>Y 주파수</label>
+          <input type="range" id="freqY" min="1" max="20" value="4" step="1">
+          <span class="value-display" id="freqY-value">4 Hz</span>
+        </div>
+        <div class="knob-container">
+          <label>위상차</label>
+          <input type="range" id="phase" min="0" max="360" value="90" step="1">
+          <span class="value-display" id="phase-value">90°</span>
+        </div>
+      </div>
+      
+      <div class="panel-section">
+        <h3>디스플레이</h3>
+        <div class="knob-container">
+          <label>밝기</label>
+          <input type="range" id="intensity" min="0.1" max="2" value="1" step="0.1">
+          <span class="value-display" id="intensity-value">1.0</span>
+        </div>
+        <div class="knob-container">
+          <label>잔상</label>
+          <input type="range" id="persistence" min="0.8" max="0.99" value="0.94" step="0.01">
+          <span class="value-display" id="persistence-value">0.94</span>
+        </div>
+        <div class="knob-container">
+          <label>글로우</label>
+          <input type="range" id="glow" min="0" max="3" value="1.5" step="0.1">
+          <span class="value-display" id="glow-value">1.5</span>
+        </div>
+        <div class="knob-container">
+          <label>색상</label>
+          <select id="phosphorColor">
+            <option value="green">P1 녹색</option>
+            <option value="blue">P7 청색</option>
+            <option value="amber">P3 호박색</option>
+            <option value="white">P4 백색</option>
+          </select>
+        </div>
+      </div>
+      
+      <div class="panel-section">
+        <h3>선 품질</h3>
+        <div class="knob-container">
+          <label>샘플 수</label>
+          <input type="range" id="samples" min="512" max="8192" value="2048" step="512">
+          <span class="value-display" id="samples-value">2048</span>
+        </div>
+        <div class="knob-container">
+          <label>선 굵기</label>
+          <input type="range" id="lineWidth" min="1" max="6" value="2" step="0.5">
+          <span class="value-display" id="lineWidth-value">2.0</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script src="src/main.js" type="module"></script>
+</body>
+</html>
+
